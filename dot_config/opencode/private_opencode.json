@@ -1,4 +1,10 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "plugins": []
+  "plugins": [],
+  "default_agent": "main",
+  "model": "openai/gpt-6.2-sol#medium",
+  "experimental": {
+    "subagent_depth": 2,
+    "todo": true
+  }
 }
