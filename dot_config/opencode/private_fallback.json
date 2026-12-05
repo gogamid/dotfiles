@@ -1,0 +1,32 @@
+{
+  "$schema": "https://raw.githubusercontent.com/HyeokjaeLee/opencode-auto-fallback/main/docs/fallback.schema.json",
+  "enabled": true,
+  "autoUpdate": false,
+  "defaultFallback": [],
+  "defaultLargeContextModel": false,
+  "agents": {
+    "main": {
+      "fallback": [
+        "opencode-go/glm-5.3",
+        "opencode/deepseek-v4.1-flash-free",
+        "opencode/mimo-v2.6-flash-free"
+      ]
+    },
+    "orchestrator": {
+      "fallback": [
+        "opencode-go/kimi-k3.1-pro",
+        "opencode/deepseek-v4.1-flash-free",
+        "opencode/mimo-v2.6-flash-free"
+      ]
+    },
+    "worker": {
+      "fallback": [
+        "opencode/deepseek-v4.1-flash-free",
+        "opencode/mimo-v2.6-flash-free"
+      ]
+    }
+  },
+  "cooldownMs": 300000,
+  "maxRetries": 1,
+  "logging": true
+}
