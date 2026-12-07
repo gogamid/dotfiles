@@ -4,8 +4,8 @@ gui:
   showFileIcons: true
 git:
   diffRenderers:
-    - command: 'hunk pager --theme {{if eq .colorScheme "light"}}github-light-default{{else}}github-dark-dimmed{{end}} --no-line-numbers --no-wrap --no-hunk-headers'
     - command: "delta --{{colorScheme}} --paging=never --file-decoration-style=none --hunk-header-decoration-style=none"
+    - command: 'hunk pager --theme {{if eq .colorScheme "light"}}github-light-default{{else}}github-dark-dimmed{{end}} --no-line-numbers --no-wrap --no-hunk-headers'
 os:
   editPreset: "custom"
   edit: '[ -z "$NVIM" ] && (nvim -- {{filename}}) || (nvim --server "$NVIM" --remote-send "q" && nvim --server "$NVIM" --remote {{filename}})'
