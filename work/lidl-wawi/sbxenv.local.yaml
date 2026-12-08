@@ -4,6 +4,10 @@ kits:
       revolution_user_id: "-O-azcQk4ct6_47odREO"
   - source: /Users/gamidli/.config/sbx-kits/personal
 
+additionalWorkspaces:
+  - path: /Users/gamidli/.config/sbx-personal
+    readOnly: true
+
 ports:
   - sandbox: 7297
     host: 7297

@@ -1,0 +1,22 @@
+# Rules (loaded inside the sandbox via fsd-rules/zz-personal.md)
+
+Applies on top of the project `AGENTS.md`; project rules win on conflict.
+
+- If you adapt the feature, think about whether the system test is also affected, then it must be adapted as well.
+- prefer short human readable responses
+- Do not write comments above code. No doc comments on new functions, no `// TODO` blocks, no explanatory blocks above statements. The code should read as the explanation. Two exceptions: comments a linter requires (`//nolint:...` with a reason) and one-line comments stating a constraint the code cannot express, such as a limit or an ordering requirement.
+- Use modern Go. Before editing Go code run the `use-modern-go` skill, `list` for the file you are about to change, then `explain` for the guidelines that apply. Follow the returned guidelines even when the surrounding code uses an older pattern, and skip one only when it would not compile, would change behaviour, or clearly does not match the code being edited.
+- Build deps declared in `Buildfile.yaml` — update it when calling a new external service.
+- Proto gen: Edit `.proto`, then run `make generate-models` at root. Generated `.pb.go` are gitignored.
+- DB: `pkg/wawidb` for Oracle via godror. Test helpers in `pkg/testdatabase` and `pkg/wawidb/dbtestoracle`.
+- Errors: Prefer `fmt.Errorf` over `operation.NewTechnicalError` or `status.Error`.
+- PDF generation: Use `pkg/pdf/report` for all new and refactored reports, see `pkg/pdf/report/README.md` for the API and migration guidelines. Write rows one at a time through `OpenTable`/`OpenTableRow` instead of building row objects up front, that alone roughly halves peak memory on large reports. The per-service `pdf_generator.go` files in `kep/report-aggregator` and `stock/dayend-report-generator` are legacy, never use them as a reference. CSV generation via `pkg/csv.NewGenerator`.
+- PDF layout tests: use `pdftest.CompareToSnapshot(t, actual, snapshotName)`, honours `UPDATE_SNAPSHOTS=true`. When changing or migrating a report, never accept new snapshots blind, render the PDF and check page count, extracted text and y positions. Layout bugs pass a casual eyeball.
+- Translations: Canonical source is `domains/<domain>/translations/<module>/en_DEV.json`. Services additionally embed a copy at `domains/<domain>/services/<svc>/main/translations/<module>/en_DEV.json` (`//go:embed translations/` in `service.go`). Keep both files identical whenever adding or editing keys — there is no automated sync.
+- Translation keys: Always reference the full key inline, e.g. `translations["ivm.backend.rsh-report-generator.rsh053.report.header.gi-no"]`. Never build keys by concatenation or a shared prefix/const (`const key = "...header."` plus `key + "gi-no"`). Concatenated keys break grep, so you cannot search for a key to find its usage or confirm it exists in the JSON. Missing keys silently return `""`, so a typo renders an empty label instead of failing.
+- Interface & mocks: Declare service interface in `service.go`, mocks in `service_mocks_test.go`.
+- Nower interface: Create a nower interface wrapping `time.Now()` for testability.
+- Table-driven tests: Each case has `name`, `given` struct, `expected` struct.
+- for paginated endpoint calls use paging.NewPager
+- use fixture for endpoint proto structs, avoid wrapper fixture to an existing fixture, it is better use the existing one and adding field values to it. Never wrap another fixture inside of new fixture, use directly
+- do not commit, I reviews first

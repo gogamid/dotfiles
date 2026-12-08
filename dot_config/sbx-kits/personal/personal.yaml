@@ -23,7 +23,35 @@ capabilities:
             }
             EOF
             chown agent:agent /home/agent/.config/opencode/cli.json
-          description: "Write OpenCode 2 keybinds (cli.json)"
+            # Extra OpenCode config document (base kit owns opencode.json and rewrites it).
+            # Discovery loads opencode.json + opencode.jsonc, so this only adds the model.
+            cat > /home/agent/.config/opencode/opencode.jsonc <<'EOF'
+            {
+              "providers": {
+                "litellm": {
+                  "models": {
+                    "gemini-4-neon": {
+                      "name": "Gemini 4 Neon",
+                      "capabilities": {
+                        "tools": true,
+                        "input": ["text", "image", "pdf"],
+                        "output": ["text"],
+                        "reasoning": { "supported": true }
+                      },
+                      "limit": { "context": 1048576, "input": 1048576, "output": 65536 },
+                      "cost": {
+                        "input": 3,
+                        "output": 15,
+                        "cache": { "read": 0.15, "write": 3.75 }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+            EOF
+            chown agent:agent /home/agent/.config/opencode/opencode.jsonc
+          description: "Write OpenCode 2 keybinds (cli.json) and the gemini-4-neon model (opencode.jsonc)"
         - command: |
             set -e
             [ -x "$HOME/.local/bin/rex" ] && exit 0
@@ -37,6 +65,17 @@ capabilities:
             - bash
             - -c
             - |
+              # Adopt the sandbox entrypoint's environment (image ENV + kit env + sbx env-file),
+              # so Rex panes match `sbx run --name …`: PATH (opencode lives in npm-global),
+              # SSH_AUTH_SOCK, proxy CA vars, MCP gateway vars, git env config, proxies.
+              if [ -r /proc/1/environ ]; then
+                while IFS= read -r -d '' kv; do
+                  case "$kv" in
+                    HOME=*|USER=*|LOGNAME=*|SHELL=*|PWD=*|OLDPWD=*|SHLVL=*|_=*) continue ;;
+                  esac
+                  export "$kv"
+                done < /proc/1/environ
+              fi
               export PATH="$HOME/.local/bin:$PATH"
               grep -q 'WORKSPACE_DIR fallback' "$HOME/.bashrc" 2>/dev/null || \
                 printf '%s\n' 'export WORKSPACE_DIR="${WORKSPACE_DIR:-/Users/gamidli/work/lidl-wawi}"  # WORKSPACE_DIR fallback (rex/ssh shells)' >> "$HOME/.bashrc"
@@ -61,6 +100,19 @@ capabilities:
                 "git@ssh.dev.azure.com:v3/schwarzit/lidl.wawi-core/lidl-wawi"
           user: "agent"
           description: "Rewrite the SSH origin to HTTPS (proxy injects the Azure DevOps PAT)"
+        - command:
+            - bash
+            - -c
+            - |
+              # Personal AGENTS.md extension, kept on the Mac and mounted read-only
+              # (sbxenv.local.yaml additionalWorkspaces). Link it into the glob that
+              # ~/.config/opencode/opencode.json loads: fsd-rules/*.md
+              P=/Users/gamidli/.config/sbx-personal/rules.md
+              [ -f "$P" ] || exit 0
+              mkdir -p "$HOME/.config/opencode/fsd-rules"
+              ln -sf "$P" "$HOME/.config/opencode/fsd-rules/zz-personal.md"
+          user: "agent"
+          description: "Link the personal agent rules from the Mac mount"
 
   - type: com.docker.sandbox/network-policy@2
     config:
