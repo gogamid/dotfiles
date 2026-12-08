@@ -1,0 +1,9 @@
+kits:
+  - source: ./sandbox-kits/revolution-mcp
+    args:
+      revolution_user_id: "-O-azcQk4ct6_47odREO"
+  - source: /Users/gamidli/.config/sbx-kits/personal
+
+ports:
+  - sandbox: 7297
+    host: 7297

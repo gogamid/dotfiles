@@ -1,0 +1,71 @@
+# syntax=docker/sandbox-kit:3
+# Personal sandbox extras (host-side, machine-specific — never team code):
+#   - Rex multiplexer: anonymous loopback TCP on 7297, default server config
+#   - OpenCode 2 keybinds in ~/.config/opencode/cli.json (kit-owned opencode.json untouched)
+schemaVersion: "3"
+displayName: "Nexus: personal sandbox extras"
+kind: mixin
+version: "1.0.0"
+
+capabilities:
+  - type: com.docker.sandbox/lifecycle@1
+    config:
+      install:
+        - command: |
+            set -e
+            install -d -o agent -g agent /home/agent/.config/opencode
+            cat > /home/agent/.config/opencode/cli.json <<'EOF'
+            {
+              "keybinds": {
+                "session.half.page.up": "ctrl+u",
+                "session.half.page.down": "ctrl+d"
+              }
+            }
+            EOF
+            chown agent:agent /home/agent/.config/opencode/cli.json
+          description: "Write OpenCode 2 keybinds (cli.json)"
+        - command: |
+            set -e
+            [ -x "$HOME/.local/bin/rex" ] && exit 0
+            curl -fsSL -o /tmp/rex-install.sh https://pkgs.superlogical.com/rex/install.sh
+            sh /tmp/rex-install.sh --user >/dev/null
+          user: agent
+          description: "Install Rex into ~/.local/bin (official installer, user mode)"
+
+      startup:
+        - command:
+            - bash
+            - -c
+            - |
+              export PATH="$HOME/.local/bin:$PATH"
+              grep -q 'WORKSPACE_DIR fallback' "$HOME/.bashrc" 2>/dev/null || \
+                printf '%s\n' 'export WORKSPACE_DIR="${WORKSPACE_DIR:-/Users/gamidli/work/lidl-wawi}"  # WORKSPACE_DIR fallback (rex/ssh shells)' >> "$HOME/.bashrc"
+              grep -q 'default cwd for new shells' "$HOME/.bashrc" 2>/dev/null || \
+                printf '%s\n' '[ -d /Users/gamidli/work/lidl-wawi ] && cd /Users/gamidli/work/lidl-wawi  # default cwd for new shells' >> "$HOME/.bashrc"
+              grep -q 'sbx proxy for rex/ssh shells' "$HOME/.bashrc" 2>/dev/null || \
+                printf '%s\n' 'export HTTP_PROXY="${HTTP_PROXY:-http://gateway.docker.internal:3128}"  # sbx proxy for rex/ssh shells' 'export HTTPS_PROXY="$HTTP_PROXY"' 'export NO_PROXY="${NO_PROXY:-localhost,127.0.0.1,::1,gateway.docker.internal}"' 'export http_proxy="$HTTP_PROXY"' 'export https_proxy="$HTTP_PROXY"' 'export no_proxy="$NO_PROXY"' >> "$HOME/.bashrc"
+              command -v rex >/dev/null || exit 0
+              rex terminfo setup >/dev/null 2>&1 || true
+              rex server status >/dev/null 2>&1 && exit 0
+              rex server start --extra-listen :7297 --allow-anonymous
+          user: "agent"
+          description: "Start the Rex server with an anonymous loopback TCP listener on 7297"
+        - command:
+            - bash
+            - -c
+            - |
+              # Sandbox git over HTTPS: the SSH origin rewrite must target the /_git/ endpoint.
+              # The proxy injects the Azure DevOps PAT; no client-side credentials needed.
+              git config --global --replace-all \
+                "url.https://dev.azure.com/schwarzit/lidl.wawi-core/_git/lidl-wawi.insteadOf" \
+                "git@ssh.dev.azure.com:v3/schwarzit/lidl.wawi-core/lidl-wawi"
+          user: "agent"
+          description: "Rewrite the SSH origin to HTTPS (proxy injects the Azure DevOps PAT)"
+
+  - type: com.docker.sandbox/network-policy@2
+    config:
+      install:
+        allow:
+          - pkgs.superlogical.com
+          - dl.superlogical.com
+          - blob.superlogical.com
