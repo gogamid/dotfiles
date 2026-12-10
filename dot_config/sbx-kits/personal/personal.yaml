@@ -16,6 +16,7 @@ capabilities:
             install -d -o agent -g agent /home/agent/.config/opencode
             cat > /home/agent/.config/opencode/cli.json <<'EOF'
             {
+              "attention": { "sound": false },
               "keybinds": {
                 "session.half.page.up": "ctrl+u",
                 "session.half.page.down": "ctrl+d"
@@ -59,6 +60,12 @@ capabilities:
             sh /tmp/rex-install.sh --user >/dev/null
           user: agent
           description: "Install Rex into ~/.local/bin (official installer, user mode)"
+        - command: |
+            set -e
+            command -v zig >/dev/null && exit 0
+            apt-get update -qq || true
+            DEBIAN_FRONTEND=noninteractive apt-get install -y -qq zig
+          description: "Install zig (make lint -> lint-k8s -> compile-go runs 'zig cc')"
 
       startup:
         - command:
@@ -68,12 +75,17 @@ capabilities:
               # Adopt the sandbox entrypoint's environment (image ENV + kit env + sbx env-file),
               # so Rex panes match `sbx run --name …`: PATH (opencode lives in npm-global),
               # SSH_AUTH_SOCK, proxy CA vars, MCP gateway vars, git env config, proxies.
+              # `rex server start` passes terminals only an allowlist (HOME/PATH/XDG_*/LC_*/proxy),
+              # so every imported name must also be forwarded with --env NAME: the server then
+              # copies it from this shell into the server's own environment.
+              env_args=()
               if [ -r /proc/1/environ ]; then
                 while IFS= read -r -d '' kv; do
                   case "$kv" in
                     HOME=*|USER=*|LOGNAME=*|SHELL=*|PWD=*|OLDPWD=*|SHLVL=*|_=*) continue ;;
                   esac
                   export "$kv"
+                  env_args+=(--env "${kv%%=*}")
                 done < /proc/1/environ
               fi
               export PATH="$HOME/.local/bin:$PATH"
@@ -86,9 +98,9 @@ capabilities:
               command -v rex >/dev/null || exit 0
               rex terminfo setup >/dev/null 2>&1 || true
               rex server status >/dev/null 2>&1 && exit 0
-              rex server start --extra-listen :7297 --allow-anonymous
+              rex server start "${env_args[@]}" --extra-listen :7297 --allow-anonymous
           user: "agent"
-          description: "Start the Rex server with an anonymous loopback TCP listener on 7297"
+          description: "Start the Rex server with an anonymous loopback TCP listener on 7297 and the sandbox env forwarded"
         - command:
             - bash
             - -c
@@ -121,3 +133,8 @@ capabilities:
           - pkgs.superlogical.com
           - dl.superlogical.com
           - blob.superlogical.com
+          # apt mirrors used by the zig install step (ubuntu-ports on arm64, archive/security on amd64)
+          - ports.ubuntu.com
+          - archive.ubuntu.com
+          - security.ubuntu.com
+          - download.docker.com
