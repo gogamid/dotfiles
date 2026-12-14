@@ -71,7 +71,7 @@ alt-space = 'mode split'
 
 [mode.service.binding]
 t = ['layout tiles horizontal vertical', 'mode main']
-b = ['layout accordion horizontal', 'mode main']
+b = ['layout accordion vertical horizontal', 'mode main']
 
 h = 'resize width -50'
 j = 'resize height -50'
@@ -150,11 +150,11 @@ if.app-name-regex-substring = 'CameraController|Tinycast|Proton|Spark|Ente|Shott
 run = 'layout floating'
 
 [[on-window-detected]]
-if.app-name-regex-substring = 'Numbers'
+if.app-name-regex-substring = 'Numbers|Tablecruncher'
 run = 'move-node-to-workspace 0'
 
 [[on-window-detected]]
-if.app-name-regex-substring = 'Ghostty|Rex'
+if.app-name-regex-substring = 'Rex'
 run = 'move-node-to-workspace 1'
 
 [[on-window-detected]]
@@ -172,6 +172,10 @@ run = 'move-node-to-workspace 4'
 [[on-window-detected]]
 if.app-name-regex-substring = 'Cypress|Chrome'
 run = 'move-node-to-workspace 5'
+
+[[on-window-detected]]
+if.app-name-regex-substring = 'DataGrip|Mongo'
+run = 'move-node-to-workspace 6'
 
 [[on-window-detected]]
 if.app-name-regex-substring = 'Gemini'
