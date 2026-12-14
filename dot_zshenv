@@ -53,6 +53,7 @@ path $HOME/.cargo/bin
 
 # WezTerm
 path /Applications/WezTerm.app/Contents/MacOS
+path ~/Applications/Rex.app/Contents/MacOS
 
 
 # node
