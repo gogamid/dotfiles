@@ -53,7 +53,9 @@ path $HOME/.cargo/bin
 
 # WezTerm
 path /Applications/WezTerm.app/Contents/MacOS
-path ~/Applications/Rex.app/Contents/MacOS
+
+# rex
+path "$HOME/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS"
 
 
 # node
