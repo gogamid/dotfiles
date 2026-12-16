@@ -20,3 +20,4 @@ Applies on top of the project `AGENTS.md`; project rules win on conflict.
 - for paginated endpoint calls use paging.NewPager
 - use fixture for endpoint proto structs, avoid wrapper fixture to an existing fixture, it is better use the existing one and adding field values to it. Never wrap another fixture inside of new fixture, use directly
 - when providing draft story, always render it as markdown
+- One suggestion, when you refactor stuff that is live, avoid modifying the unit tests in the same PR. That would ensure the new code works the same as the previous one. Adding new tests or test case is ok. Ask if it is live if not clear.
