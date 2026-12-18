@@ -140,6 +140,21 @@ capabilities:
               ln -sf "$P" "$HOME/.config/opencode/fsd-rules/zz-personal.md"
           user: "agent"
           description: "Link the personal agent rules from the Mac mount"
+        - command:
+            - bash
+            - -c
+            - |
+              # Personal OpenCode skills, kept on the Mac and mounted read-only
+              # (sbxenv.local.yaml additionalWorkspaces): ~/.config/sbx-personal/skills/<name>/SKILL.md
+              S=/Users/gamidli/.config/sbx-personal/skills
+              [ -d "$S" ] || exit 0
+              mkdir -p "$HOME/.config/opencode/skills"
+              for d in "$S"/*/; do
+                [ -d "$d" ] || continue
+                ln -sfn "${d%/}" "$HOME/.config/opencode/skills/$(basename "$d")"
+              done
+          user: "agent"
+          description: "Link personal OpenCode skills (use-modern-go) from the Mac mount"
 
   - type: com.docker.sandbox/network-policy@2
     config:
