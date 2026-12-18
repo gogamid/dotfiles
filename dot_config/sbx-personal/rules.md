@@ -2,8 +2,8 @@
 
 Applies on top of the project `AGENTS.md`; project rules win on conflict.
 
+- Prefer short human readable responses, explain things in simple terms
 - If you adapt the feature, think about whether the system test is also affected, then it must be adapted as well.
-- prefer short human readable responses
 - Do not write comments above code. No doc comments on new functions, no `// TODO` blocks, no explanatory blocks above statements. The code should read as the explanation. Two exceptions: comments a linter requires (`//nolint:...` with a reason) and one-line comments stating a constraint the code cannot express, such as a limit or an ordering requirement.
 - Use modern Go. Before editing Go code run the `use-modern-go` skill, `list` for the file you are about to change, then `explain` for the guidelines that apply. Follow the returned guidelines even when the surrounding code uses an older pattern, and skip one only when it would not compile, would change behaviour, or clearly does not match the code being edited.
 - Build deps declared in `Buildfile.yaml` — update it when calling a new external service.
@@ -20,4 +20,5 @@ Applies on top of the project `AGENTS.md`; project rules win on conflict.
 - for paginated endpoint calls use paging.NewPager
 - use fixture for endpoint proto structs, avoid wrapper fixture to an existing fixture, it is better use the existing one and adding field values to it. Never wrap another fixture inside of new fixture, use directly
 - when providing draft story, always render it as markdown
-- One suggestion, when you refactor stuff that is live, avoid modifying the unit tests in the same PR. That would ensure the new code works the same as the previous one. Adding new tests or test case is ok. Ask if it is live if not clear.
+- One suggestion, when you refactor stuff that is live, avoid modifying the unit tests in the same PR. That would ensure the new code works the same as the previous one.
+- Adding new tests or test case is ok. Ask if it is live if not clear.
