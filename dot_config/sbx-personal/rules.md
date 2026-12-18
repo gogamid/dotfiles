@@ -3,6 +3,7 @@
 Applies on top of the project `AGENTS.md`; project rules win on conflict.
 
 - Prefer short human readable responses, explain things in simple terms.
+- Standards, architecture, best practices: also search `/Users/gamidli/work/kb/articles/Engineering` on demand (`glob`/`grep`, read only matching articles). Repo `AGENTS.md` and `docs/` win on conflict.
 - If you adapt an existing feature, think about whether the system test is also affected, then it must be adapted as well.
 - Avoid comments unless absolutely necessary, good code should be self explanatory.
 - Use modern Go syntax on the new code, no need to adapt the existing code to the new version of go.
@@ -22,3 +23,4 @@ Applies on top of the project `AGENTS.md`; project rules win on conflict.
 - when providing draft story, always render it as markdown
 - One suggestion, when you refactor stuff that is live, avoid modifying the unit tests in the same PR. That would ensure the new code works the same as the previous one.
 - Adding new tests or test case is ok. Ask if it is live if not clear.
+- Do not do unnecessary abstractions such one var extracted later to be used in one place, or small functions and so on.

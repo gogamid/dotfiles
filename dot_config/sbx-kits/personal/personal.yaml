@@ -62,12 +62,12 @@ capabilities:
           description: "Install Rex into ~/.local/bin (official installer, user mode)"
         - command: |
             set -e
-            if command -v zig >/dev/null && command -v Xvfb >/dev/null && dpkg -s libgtk-3-0t64 >/dev/null 2>&1; then
+            if command -v Xvfb >/dev/null && dpkg -s libgtk-3-0t64 >/dev/null 2>&1; then
               exit 0
             fi
             apt-get update -qq || true
-            DEBIAN_FRONTEND=noninteractive apt-get install -y -qq zig xvfb libgtk-3-0t64
-          description: "Install zig (compile-go/lint-k8s) and xvfb + libgtk-3-0t64 (Cypress)"
+            DEBIAN_FRONTEND=noninteractive apt-get install -y -qq xvfb libgtk-3-0t64
+          description: "Install xvfb + libgtk-3-0t64 (Cypress). Zig: integration-tests kit provides it via `nexus-x86 zig`/`up`"
 
       startup:
         - command:
@@ -163,7 +163,7 @@ capabilities:
           - pkgs.superlogical.com
           - dl.superlogical.com
           - blob.superlogical.com
-          # apt mirrors used by the zig install step (ubuntu-ports on arm64, archive/security on amd64)
+          # apt mirrors used by the xvfb/libgtk-3 install step (ubuntu-ports on arm64, archive/security on amd64)
           - ports.ubuntu.com
           - archive.ubuntu.com
           - security.ubuntu.com
