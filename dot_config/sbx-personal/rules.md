@@ -24,3 +24,4 @@ Applies on top of the project `AGENTS.md`; project rules win on conflict.
 - One suggestion, when you refactor stuff that is live, avoid modifying the unit tests in the same PR. That would ensure the new code works the same as the previous one.
 - Adding new tests or test case is ok. Ask if it is live if not clear.
 - Do not do unnecessary abstractions such one var extracted later to be used in one place, or small functions and so on.
+- Follow the story, but the story is not the final authority: if it prescribes something wrong or unneeded (e.g. fields nothing reads), or the code contradicts it, say so and propose the correct solution before building it. Ask the engineer if needed.
