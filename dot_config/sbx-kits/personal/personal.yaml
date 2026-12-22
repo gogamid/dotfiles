@@ -25,9 +25,15 @@ capabilities:
             EOF
             chown agent:agent /home/agent/.config/opencode/cli.json
             # Extra OpenCode config document (base kit owns opencode.json and rewrites it).
-            # Discovery loads opencode.json + opencode.jsonc, so this only adds the model.
+            # Discovery loads opencode.json + opencode.jsonc, merging instructions and models.
+            # fsd-opencode-base:2.4.6-r2 dropped "instructions" from opencode.json, so restore
+            # the team kit rules (nexus-*.md) and load personal rules.md last (highest priority).
             cat > /home/agent/.config/opencode/opencode.jsonc <<'EOF'
             {
+              "instructions": [
+                "~/.config/opencode/fsd-rules/nexus-*.md",
+                "/Users/gamidli/.config/sbx-personal/rules.md"
+              ],
               "providers": {
                 "litellm": {
                   "models": {
@@ -52,7 +58,7 @@ capabilities:
             }
             EOF
             chown agent:agent /home/agent/.config/opencode/opencode.jsonc
-          description: "Write OpenCode 2 keybinds (cli.json) and the gemini-4-neon model (opencode.jsonc)"
+          description: "Write OpenCode 2 keybinds (cli.json), the gemini-4-neon model and instructions globs (opencode.jsonc)"
         - command: |
             set -e
             [ -x "$HOME/.local/bin/rex" ] && exit 0
@@ -127,19 +133,6 @@ capabilities:
                 "git@ssh.dev.azure.com:v3/schwarzit/lidl.wawi-core/lidl-wawi"
           user: "agent"
           description: "Rewrite the SSH origin to HTTPS (proxy injects the Azure DevOps PAT)"
-        - command:
-            - bash
-            - -c
-            - |
-              # Personal AGENTS.md extension, kept on the Mac and mounted read-only
-              # (sbxenv.local.yaml additionalWorkspaces). Link it into the glob that
-              # ~/.config/opencode/opencode.json loads: fsd-rules/*.md
-              P=/Users/gamidli/.config/sbx-personal/rules.md
-              [ -f "$P" ] || exit 0
-              mkdir -p "$HOME/.config/opencode/fsd-rules"
-              ln -sf "$P" "$HOME/.config/opencode/fsd-rules/zz-personal.md"
-          user: "agent"
-          description: "Link the personal agent rules from the Mac mount"
         - command:
             - bash
             - -c

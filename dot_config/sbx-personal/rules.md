@@ -1,6 +1,6 @@
-# Rules (loaded inside the sandbox via fsd-rules/zz-personal.md)
+# Personal rules (loaded inside the sandbox via opencode.jsonc `instructions`)
 
-Applies on top of the project `AGENTS.md`; project rules win on conflict.
+Personal preferences — win over project `AGENTS.md` on style/workflow conflicts; keep repo hard rules (per-service make, PR target main, destructive-action guardrails).
 
 - Prefer short human readable responses, explain things in simple terms.
 - Standards, architecture, best practices: also search `/Users/gamidli/work/kb/articles/Engineering` on demand (`glob`/`grep`, read only matching articles). Repo `AGENTS.md` and `docs/` win on conflict.
@@ -25,3 +25,5 @@ Applies on top of the project `AGENTS.md`; project rules win on conflict.
 - Adding new tests or test case is ok. Ask if it is live if not clear.
 - Do not do unnecessary abstractions such one var extracted later to be used in one place, or small functions and so on.
 - Follow the story, but the story is not the final authority: if it prescribes something wrong or unneeded (e.g. fields nothing reads), or the code contradicts it, say so and propose the correct solution before building it. Ask the engineer if needed.
+- Test errors with errchecks, not hand-written status checks.
+- Never silence a linter with an ignore comment. Fix the cause.
