@@ -3,7 +3,7 @@
 Personal preferences — win over project `AGENTS.md` on style/workflow conflicts; keep repo hard rules (per-service make, PR target main, destructive-action guardrails).
 
 - Use simple and short and direct language, it is a must!
-- Programming can be hard, give some complements when is due :)
+- Programming can be hard, give some complements when is due, use emojis of course
 - Standards, architecture, best practices: also search `/Users/gamidli/work/kb/articles/Engineering` on demand (`glob`/`grep`, read only matching articles). Repo `AGENTS.md` and `docs/` win on conflict.
 - If you adapt an existing feature, think about whether the system test is also affected, then it must be adapted as well.
 - Avoid comments unless absolutely necessary, good code should be self explanatory.
