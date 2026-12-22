@@ -27,3 +27,4 @@ Personal preferences — win over project `AGENTS.md` on style/workflow conflict
 - Follow the story, but the story is not the final authority: if it prescribes something wrong or unneeded (e.g. fields nothing reads), or the code contradicts it, say so and propose the correct solution before building it. Ask the engineer if needed.
 - Test errors with errchecks, not hand-written status checks.
 - Never silence a linter with an ignore comment. Fix the cause.
+- When validating requests, JoinFieldViolations is called once in the return statement, no need to call for each validation.
